@@ -6,11 +6,11 @@ The Jenkins plugin supports both basic username/password and client certificate 
 
 The docker documentation claims that the OSX openssl does not generate certificates in the format supported by docker. Therefore, be sure to generate the certificates on a Linux box.
 
-## Create Certificates
+# Create Certificates
 
 Create the CA signing certificate, server certificate for the docker daemon, and client certificate for the jenkins master.
 
-### Generate CA certificate
+## Generate CA certificate
 
 The CA certificate is used to sign the client and server certificate. Any client certificate signed by the CA certificate will be trusted by the docker daemon. The CA cert is also added to the trusted keystore for the jenkins master so the cert from the daemon is trusted by jenkins.
 
@@ -20,7 +20,7 @@ openssl genrsa -des3 -out ca-key.pem 2048
 openssl req -new -x509 -days 3650 -key ca-key.pem -out ca-cert.pem
 ```
 
-### Generate Server Certificate
+## Generate Server Certificate
 
 The server certificate identifies the docker daemon to the jenkins master. The common name is irrelevant as the docker plugin ignores hostname mismatches. This allows for a dynamic slave pool.
 
@@ -36,7 +36,7 @@ Remove pass phrase from server key.
 openssl rsa -in server-key.pem -out server-key.pem
 ```
 
-### Generate client cert
+## Generate Client Certificate
 
 Generate the certificate that identifies the jenkins master to the docker API.
 
@@ -53,7 +53,9 @@ Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
 openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
 ```
 
-### Add CA to cacerts on jenkins master
+# Configure Jenkins
+
+## Add CA to Key Store on Jenkins Master
 
 On the jenkins master server, add the CA cert to the cacerts keystore. This will ensure that the server certificate is trusted by the jenkins master.
 
@@ -61,6 +63,12 @@ The keytool command is part of the JDK and cacerts file is located at `$JAVA_HOM
 
 ```bash
 keytool -keystore cacerts -importcert -alias jenkins-docker-build -file ca-cert.pem
+```
+
+Restart Jenkins service
+
+```bash
+service jenkins restart
 ```
 
 ### Upload Client Certificate to Jenkins
