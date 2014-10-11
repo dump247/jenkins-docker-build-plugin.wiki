@@ -1,6 +1,6 @@
 By default the docker daemon exposes it's API without encryption or authentication. This page describes how to setup TLS encryption and client certificate authentication.
 
-The plugin supports both basic username/password and client certificate authentication. The docker daemon directly supports client certificate authentication, which is more secure than username/password and just as easy to setup in the plugin. The following instructions describe how to setup client certificate authentication in the docker daemon and in jenkins.
+The Jenkins plugin supports both basic username/password and client certificate authentication. The docker daemon directly supports client certificate authentication, which is more secure than username/password and just as easy to setup in the plugin. The following instructions describe how to setup client certificate authentication in the docker daemon and in jenkins.
 
 *Important:* the `-key.pem` files are the secret keys. They must be kept secure. The `-cert.pem` are the public keys.
 
@@ -8,11 +8,11 @@ The docker documentation claims that the OSX openssl does not generate certifica
 
 ## Create Certificates
 
-Create the CA signing certificate, server certificate, and client certificate.
+Create the CA signing certificate, server certificate for the docker daemon, and client certificate for the jenkins master.
 
 ### Generate CA certificate
 
-The CA certificate is used to sign the client and server certificate. Any client certificate signed by the CA certificate will be trusted by the docker daemon.
+The CA certificate is used to sign the client and server certificate. Any client certificate signed by the CA certificate will be trusted by the docker daemon. The CA cert is also added to the trusted keystore for the jenkins master so the cert from the daemon is trusted by jenkins.
 
 ```bash
 echo 01 > ca.srl
@@ -22,12 +22,18 @@ openssl req -new -x509 -days 3650 -key ca-key.pem -out ca-cert.pem
 
 ### Generate Server Certificate
 
-The server certificate identifies the docker daemon to the jenkins master. The common name is irrelevant as the docker plugin does not verify hostname match. This allows for a dynamic slave pool.
+The server certificate identifies the docker daemon to the jenkins master. The common name is irrelevant as the docker plugin ignores hostname mismatches. This allows for a dynamic slave pool.
 
 ```bash
 openssl genrsa -des3 -out server-key.pem 2048
 openssl req -subj '/CN=jenkins-docker-slave' -new -key server-key.pem -out server.csr
 openssl x509 -req -days 3650 -in server.csr -CA ca-cert.pem -CAkey ca-key.pem -out server-cert.pem
+```
+
+Remove pass phrase from server key.
+
+```bash
+openssl rsa -in server-key.pem -out server-key.pem
 ```
 
 ### Generate client cert
@@ -41,13 +47,6 @@ echo extendedKeyUsage = clientAuth > extfile.cnf
 openssl x509 -req -days 3650 -in client.csr -CA ca-cert.pem -CAkey ca-key.pem -out client-cert.pem -extfile extfile.cnf
 ```
 
-Remove pass phrases from client/server keys
-
-```bash
-openssl rsa -in server-key.pem -out server-key.pem
-openssl rsa -in client-key.pem -out client-key.pem
-```
-
 Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
 
 ```bash
@@ -57,6 +56,8 @@ openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
 ### Add CA to cacerts on jenkins master
 
 On the jenkins master server, add the CA cert to the cacerts keystore. This will ensure that the server certificate is trusted by the jenkins master.
+
+The keytool command is part of the JDK and cacerts file is located at `$JAVA_HOME/lib/security/cacerts`.
 
 ```bash
 keytool -keystore cacerts -importcert -alias jenkins-docker-build -file ca-cert.pem
