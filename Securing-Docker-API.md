@@ -4,6 +4,8 @@ The plugin supports both basic username/password and client certificate authenti
 
 *Important:* the `-key.pem` files are the secret keys. They must be kept secure. The `-cert.pem` are the public keys.
 
+The docker documentation claims that the OSX openssl does not generate certificates in the format supported by docker. Therefore, be sure to generate the certificates on a Linux box.
+
 ## Create Certificates
 
 Create the CA signing certificate, server certificate, and client certificate.
