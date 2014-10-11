@@ -2,6 +2,8 @@ By default the docker daemon exposes it's API without encryption or authenticati
 
 The plugin supports both basic username/password and client certificate authentication. The docker daemon directly supports client certificate authentication, which is more secure than username/password and just as easy to setup in the plugin. The following instructions describe how to setup client certificate authentication in the docker daemon and in jenkins.
 
+*Important:* the `-key.pem` files are the secret keys. They must be kept secure. The `-cert.pem` are the public keys.
+
 ## Create Certificates
 
 Create the CA signing certificate, server certificate, and client certificate.
@@ -13,7 +15,7 @@ The CA certificate is used to sign the client and server certificate. Any client
 ```bash
 echo 01 > ca.srl
 openssl genrsa -des3 -out ca-key.pem 2048
-openssl req -new -x509 -days 3650 -key ca-key.pem -out ca.pem
+openssl req -new -x509 -days 3650 -key ca-key.pem -out ca-cert.pem
 ```
 
 ### Generate Server Certificate
@@ -23,9 +25,8 @@ The server certificate identifies the server. The common name is irrelevant as t
 ```bash
 openssl genrsa -des3 -out server-key.pem 2048
 openssl req -subj '/CN=jenkins-docker-slave' -new -key server-key.pem -out server.csr
-openssl x509 -req -days 3650 -in server.csr -CA ca.pem -CAkey ca-key.pem -out server-cert.pem
+openssl x509 -req -days 3650 -in server.csr -CA ca-cert.pem -CAkey ca-key.pem -out server-cert.pem
 ```
-
 
 ### Generate client cert
 
@@ -35,7 +36,7 @@ Generate the certificate that identifies the jenkins master to the docker API.
 openssl genrsa -des3 -out client-key.pem 2048
 openssl req -subj '/CN=jenkins-master' -new -key client-key.pem -out client.csr
 echo extendedKeyUsage = clientAuth > extfile.cnf
-openssl x509 -req -days 3650 -in client.csr -CA ca.pem -CAkey ca-key.pem -out client0cert.pem -extfile extfile.cnf
+openssl x509 -req -days 3650 -in client.csr -CA ca-cert.pem -CAkey ca-key.pem -out client-cert.pem -extfile extfile.cnf
 ```
 
 Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
@@ -43,3 +44,22 @@ Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
 ```bash
 openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
 ```
+
+### Remove pass phrases from client/server keys
+
+```bash
+openssl rsa -in server-key.pem -out server-key.pem
+openssl rsa -in client-key.pem -out client-key.pem
+```
+
+### Add CA to cacerts on jenkins master
+
+On the jenkins master server, add the CA cert to the cacerts keystore. This will ensure that the server certificate is trusted by the jenkins master.
+
+```bash
+keytool -keystore cacerts -importcert -alias jenkins-docker-build -file ca-cert.pem
+```
+
+### Upload Client Certificate to Jenkins
+
+Upload the `client.p12` certificate to the credentials stored in Jenkins. You must be a Jenkins administrator.
