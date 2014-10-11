@@ -20,7 +20,7 @@ openssl req -new -x509 -days 3650 -key ca-key.pem -out ca-cert.pem
 
 ### Generate Server Certificate
 
-The server certificate identifies the server. The common name is irrelevant as the docker plugin does not verify hostname match. This allows for a dynamic slave pool.
+The server certificate identifies the docker daemon to the jenkins master. The common name is irrelevant as the docker plugin does not verify hostname match. This allows for a dynamic slave pool.
 
 ```bash
 openssl genrsa -des3 -out server-key.pem 2048
