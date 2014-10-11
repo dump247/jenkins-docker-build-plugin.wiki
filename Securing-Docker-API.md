@@ -57,7 +57,7 @@ openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
 
 ## Add CA to Key Store on Jenkins Master
 
-On the jenkins master server, add the CA cert to the cacerts keystore. This will ensure that the server certificate is trusted by the jenkins master.
+On the jenkins master server, add the CA cert to the cacerts keystore. This will ensure that the server certificate presented by the docker daemon is trusted by the jenkins master.
 
 The keytool command is part of the JDK and cacerts file is located at `$JAVA_HOME/lib/security/cacerts`.
 
