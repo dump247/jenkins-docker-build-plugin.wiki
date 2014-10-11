@@ -78,3 +78,9 @@ Upload the `client.p12` certificate to the credentials stored in Jenkins. You mu
 ## Configure Plugin
 
 In System settings for the associated Docker cloud, enable TLS and select the previously uploaded client certificate to authenticate with.
+
+# Configure Docker
+
+**TODO**
+
+Upload the server public certificate, server private key, and CA certificate. Pass appropriate arguments to docker daemon. Restart docker service.
