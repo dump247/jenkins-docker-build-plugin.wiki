@@ -25,3 +25,21 @@ openssl genrsa -des3 -out server-key.pem 2048
 openssl req -subj '/CN=jenkins-docker-slave' -new -key server-key.pem -out server.csr
 openssl x509 -req -days 3650 -in server.csr -CA ca.pem -CAkey ca-key.pem -out server-cert.pem
 ```
+
+
+### Generate client cert
+
+Generate the certificate that identifies the jenkins master to the docker API.
+
+```bash
+openssl genrsa -des3 -out client-key.pem 2048
+openssl req -subj '/CN=jenkins-master' -new -key client-key.pem -out client.csr
+echo extendedKeyUsage = clientAuth > extfile.cnf
+openssl x509 -req -days 3650 -in client.csr -CA ca.pem -CAkey ca-key.pem -out client0cert.pem -extfile extfile.cnf
+```
+
+Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
+
+```bash
+openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
+```
