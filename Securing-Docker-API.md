@@ -1,6 +1,10 @@
 By default the docker daemon exposes it's API without encryption or authentication. This page describes how to setup TLS encryption and client certificate authentication.
 
+The plugin supports both basic username/password and client certificate authentication. The docker daemon directly supports client certificate authentication, which is more secure than username/password and just as easy to setup in the plugin. The following instructions describe how to setup client certificate authentication in the docker daemon and in jenkins.
+
 ## Create Certificates
+
+Create the CA signing certificate, server certificate, and client certificate.
 
 ### Generate CA certificate
 
