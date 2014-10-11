@@ -71,10 +71,10 @@ Restart Jenkins service
 service jenkins restart
 ```
 
-### Upload Client Certificate to Jenkins
+## Upload Client Certificate to Jenkins
 
 Upload the `client.p12` certificate to the credentials stored in Jenkins. You must be a Jenkins administrator.
 
-### Configure Plugin
+## Configure Plugin
 
 In System settings for the associated Docker cloud, enable TLS and select the previously uploaded client certificate to authenticate with.
