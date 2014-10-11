@@ -4,4 +4,4 @@ A Jenkins plugin to run jobs inside of docker containers.
 
 ## Setup Slave Host
 
-Setup host in EC2
+[[Setup Host in Amazon Linux|Setup-Host-in-Amazon-Linux]]
