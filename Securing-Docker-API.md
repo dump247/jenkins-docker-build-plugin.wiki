@@ -41,17 +41,17 @@ echo extendedKeyUsage = clientAuth > extfile.cnf
 openssl x509 -req -days 3650 -in client.csr -CA ca-cert.pem -CAkey ca-key.pem -out client-cert.pem -extfile extfile.cnf
 ```
 
-Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
-
-```bash
-openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
-```
-
-### Remove pass phrases from client/server keys
+Remove pass phrases from client/server keys
 
 ```bash
 openssl rsa -in server-key.pem -out server-key.pem
 openssl rsa -in client-key.pem -out client-key.pem
+```
+
+Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
+
+```bash
+openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
 ```
 
 ### Add CA to cacerts on jenkins master
