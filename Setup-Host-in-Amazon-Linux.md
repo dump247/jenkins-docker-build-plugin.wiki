@@ -2,7 +2,7 @@
 # Install docker
 yum install -y docker
 
-# 
+#
 cat >> /etc/sysconfig/docker <<EOF
 other_args="-g /var/lib/docker/data"
 other_args="${other_args} -H tcp://0.0.0.0:2376 -H unix:///var/run/docker.sock"
