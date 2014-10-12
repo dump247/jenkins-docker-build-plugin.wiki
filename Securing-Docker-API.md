@@ -106,4 +106,17 @@ Pass the keys to the docker service using the appropriate arguments.
 --tlskey=/var/lib/docker/server-key.pem
 ```
 
+Example `/etc/sysconfig/docker` for Red Hat/Fedora/CentOS systems:
+
+```bash
+# 2376 is the standard port for docker over TLS
+other_args="-H tcp://0.0.0.0:2376 -H unix:///var/run/docker.sock"
+other_args+="--tlsverify --tlscacert=/var/lib/docker/ca-cert.pem"
+other_args+=--tlscert=/var/lib/docker/server-cert.pem --tlskey=/var/lib/docker/server-key.pem"
+```
+
 Restart the docker service.
+
+```bash
+service docker restart
+```
