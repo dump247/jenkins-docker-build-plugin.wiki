@@ -12,8 +12,8 @@ See [Docker Installation](https://docs.docker.com/installation/) for instruction
  * This exposes the docker API over HTTP, which is how the plugin communicates with docker
  * Port 2375 is the standard port for plain text and port 2376 is the standard port for SSL
 2. Create directory `/var/lib/jenkins`
-  * This is where the slave jar will be downloaded
-  * The directory is mapped into every job container at `/var/lib/jenkins/host`
+  * This is where the slave jar will be downloaded, but you can put other files there as well
+  * The directory is mapped into every job container, read-only, at `/var/lib/jenkins/host`
   * When the job container starts, the slave jar is copied to `/var/lib/jenkins/home`
 3. Setup `deploy/sync_agent` as a cron job to run every 10 minutes
  * Edit the script to set the correct Jenkins host
