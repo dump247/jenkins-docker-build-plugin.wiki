@@ -100,8 +100,10 @@ chmod 0600 /var/lib/docker/ca-cert.pem
 Pass the keys to the docker service using the appropriate arguments.
 
 ```bash
---tlsverify
+--tlsverify  # This enables client certificate validation
 --tlscacert=/var/lib/docker/ca-cert.pem
 --tlscert=/var/lib/docker/server-cert.pem
 --tlskey=/var/lib/docker/server-key.pem
 ```
+
+Restart the docker service.
