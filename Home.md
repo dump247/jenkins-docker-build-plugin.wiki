@@ -2,7 +2,7 @@
 
 A Jenkins plugin to run jobs inside of docker containers.
 
-## Setup Slave Host
+## Setup
 
 See [Docker Installation](https://docs.docker.com/installation/) for instructions on getting docker installed on your system.
 
