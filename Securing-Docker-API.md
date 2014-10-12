@@ -81,6 +81,27 @@ In System settings for the associated Docker cloud, enable TLS and select the pr
 
 # Configure Docker
 
-**TODO**
+## Install Certificates
 
-Upload the server public certificate, server private key, and CA certificate. Pass appropriate arguments to docker daemon. Restart docker service.
+Place `server-cert.pem`, `server-key.pem`, and `ca-cert.pem` onto the docker server. In this example, they are placed in `/var/lib/docker`. The docker process runs as root, so set the permissions so only root can read the files.
+
+```bash
+chown root:root /var/lib/docker/server-cert.pem
+chown root:root /var/lib/docker/server-key.pem
+chown root:root /var/lib/docker/ca-cert.pem
+
+chmod 0600 /var/lib/docker/server-cert.pem
+chmod 0600 /var/lib/docker/server-key.pem
+chmod 0600 /var/lib/docker/ca-cert.pem
+```
+
+## Configure Docker Service
+
+Pass the keys to the docker service using the appropriate arguments.
+
+```bash
+--tlsverify
+--tlscacert=/var/lib/docker/ca-cert.pem
+--tlscert=/var/lib/docker/server-cert.pem
+--tlskey=/var/lib/docker/server-key.pem
+```
