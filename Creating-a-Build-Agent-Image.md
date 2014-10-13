@@ -35,4 +35,17 @@ docker commit                                            \
     REPOSITORY
 ```
 
+Once committed, the image can be pushed to the registry.
+
 ## Dockerfile
+
+For information on the structure and usage, see the [dockerfile documentation](https://docs.docker.com/reference/builder).
+
+```
+FROM dockerfile/java:openjdk-7-jdk
+
+MAINTAINER John Hannibal Smith <hannibal@a-team.com>
+
+RUN apt-get update
+RUN apt-get install -y redis-server
+```
