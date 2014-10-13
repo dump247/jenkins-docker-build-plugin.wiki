@@ -59,3 +59,5 @@ Create an image from the Dockerfile. Run the build command in the same directory
 ```bash
 docker build --tag=REPOSITORY .
 ```
+
+The REPOSITORY value depends on where you are storing the image. This will be described later.
