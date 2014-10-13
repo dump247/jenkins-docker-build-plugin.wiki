@@ -41,6 +41,8 @@ Once committed, the image can be pushed to the registry.
 
 For information on the structure and usage, see the [dockerfile documentation](https://docs.docker.com/reference/builder).
 
+> Docker can build images automatically by reading the instructions from a Dockerfile. A Dockerfile is a text document that contains all the commands you would normally execute manually in order to build a Docker image. By calling docker build from your terminal, you can have Docker build your image step by step, executing the instructions successively.
+
 Create a file named Dockerfile
 
 ```
