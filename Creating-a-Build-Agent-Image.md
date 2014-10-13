@@ -1,0 +1,27 @@
+# Requirements
+
+The only thing that must be installed on a build agent is Java 6+. This is required to run the Jenkins agent jar. Java must be included in the system path or JDK_HOME/JAVA_HOME environment variables set.
+
+A specific job may need other things installed, such as git, to execute the build.
+
+# Create an Image
+
+The easy way to create an image is to start a container with `bash` and directly install things you need. This can be a good way to test things out, but it is not a sustainable solution. Docker supports a file format for describing the image that you want. This descriptor can be checked into source control and makes for a repeatable structure.
+
+The examples use `dockerfile/java:openjdk-7-jdk` as a base image, but any image will do. The example image is based on ubuntu.
+
+## Direct Install
+
+Start a container running bash in interactive mode.
+
+`docker run -t -i dockerfile/java:openjdk-7-jdk /bin/bash`
+
+At this point, you simply install what you need and exit when done:
+
+```bash
+[ root@ce14f36e270a:/data ]$ apt-get update
+[ root@ce14f36e270a:/data ]$ apt-get install redis-server
+[ root@ce14f36e270a:/data ]$ exit
+```
+
+## Dockerfile
