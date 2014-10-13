@@ -41,6 +41,8 @@ Once committed, the image can be pushed to the registry.
 
 For information on the structure and usage, see the [dockerfile documentation](https://docs.docker.com/reference/builder).
 
+Create a file named Dockerfile
+
 ```
 FROM dockerfile/java:openjdk-7-jdk
 
@@ -48,4 +50,10 @@ MAINTAINER John Hannibal Smith <hannibal@a-team.com>
 
 RUN apt-get update
 RUN apt-get install -y redis-server
+```
+
+Create an image from the Dockerfile. Run the build command in the same directory that contains the Dockerfile.
+
+```bash
+docker docker build --tag=REPOSITORY .
 ```
