@@ -55,5 +55,5 @@ RUN apt-get install -y redis-server
 Create an image from the Dockerfile. Run the build command in the same directory that contains the Dockerfile.
 
 ```bash
-docker docker build --tag=REPOSITORY .
+docker build --tag=REPOSITORY .
 ```
