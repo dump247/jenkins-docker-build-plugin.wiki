@@ -24,4 +24,14 @@ At this point, you simply install what you need and exit when done:
 [ root@ce14f36e270a:/data ]$ exit
 ```
 
+You now have a container that an image can be created from. You can, optionally, provide an author and commit message. The REPOSITORY value depends on where you are storing the image. This will be described later.
+
+```bash
+docker commit                                            \
+    --author "John Hannibal Smith <hannibal@a-team.com>" \
+    --message "Commit message"                           \
+    $(docker ps -l -q)                                   \  # Get the ID of the most recent container
+    REPOSITORY
+```
+
 ## Dockerfile
