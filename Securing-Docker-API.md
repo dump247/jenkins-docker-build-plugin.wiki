@@ -2,7 +2,7 @@ By default the docker daemon exposes it's API without encryption or authenticati
 
 The Jenkins plugin supports both basic username/password and client certificate authentication. The docker daemon directly supports client certificate authentication, which is more secure than username/password and just as easy to setup in the plugin. The following instructions describe how to setup client certificate authentication in the docker daemon and in jenkins.
 
-*Important:* the `-key.pem` files are the secret keys. They must be kept secure. The `-cert.pem` are the public keys.
+*Important:* the `.key` files are the secret keys. They must be kept secure. The `.pub` are the public keys.
 
 The docker documentation claims that the OSX openssl does not generate certificates in the format supported by docker. Therefore, be sure to generate the certificates on a Linux box.
 
@@ -16,8 +16,8 @@ The CA certificate is used to sign the client and server certificate. Any client
 
 ```bash
 echo 01 > ca.srl
-openssl genrsa -des3 -out ca-key.pem 2048
-openssl req -new -x509 -days 3650 -key ca-key.pem -out ca-cert.pem
+openssl genrsa -des3 -out ca.key 2048
+openssl req -new -x509 -days 3650 -key ca.key -out ca.pub
 ```
 
 ## Generate Server Certificate
@@ -25,15 +25,15 @@ openssl req -new -x509 -days 3650 -key ca-key.pem -out ca-cert.pem
 The server certificate identifies the docker daemon to the jenkins master. The common name is irrelevant as the docker plugin ignores hostname mismatches. This allows for a dynamic slave pool.
 
 ```bash
-openssl genrsa -des3 -out server-key.pem 2048
-openssl req -subj '/CN=jenkins-docker-slave' -new -key server-key.pem -out server.csr
-openssl x509 -req -days 3650 -in server.csr -CA ca-cert.pem -CAkey ca-key.pem -out server-cert.pem
+openssl genrsa -des3 -out server.key 2048
+openssl req -subj '/CN=jenkins-docker-slave' -new -key server.key -out server.csr
+openssl x509 -req -days 3650 -in server.csr -CA ca.pub -CAkey ca.key -out server.pub
 ```
 
 Remove pass phrase from server key.
 
 ```bash
-openssl rsa -in server-key.pem -out server-key.pem
+openssl rsa -in server.key -out server.key
 ```
 
 ## Generate Client Certificate
@@ -41,16 +41,16 @@ openssl rsa -in server-key.pem -out server-key.pem
 Generate the certificate that identifies the jenkins master to the docker API.
 
 ```bash
-openssl genrsa -des3 -out client-key.pem 2048
-openssl req -subj '/CN=jenkins-master' -new -key client-key.pem -out client.csr
+openssl genrsa -des3 -out client.key 2048
+openssl req -subj '/CN=jenkins-master' -new -key client.key -out client.csr
 echo extendedKeyUsage = clientAuth > extfile.cnf
-openssl x509 -req -days 3650 -in client.csr -CA ca-cert.pem -CAkey ca-key.pem -out client-cert.pem -extfile extfile.cnf
+openssl x509 -req -days 3650 -in client.csr -CA ca.pub -CAkey ca.key -out client.pub -extfile extfile.cnf
 ```
 
 Jenkins only supports the PKCS12 format. Convert the client cert to PKCS12.
 
 ```bash
-openssl pkcs12 -export -inkey client-key.pem -in client-cert.pem -out client.p12
+openssl pkcs12 -export -inkey client.key -in client.pub -out client.p12.key
 ```
 
 # Configure Jenkins
@@ -62,7 +62,7 @@ On the jenkins master server, add the CA cert to the cacerts keystore. This will
 The keytool command is part of the JDK and cacerts file is located at `$JAVA_HOME/lib/security/cacerts`.
 
 ```bash
-keytool -keystore cacerts -importcert -alias jenkins-docker-build -file ca-cert.pem
+keytool -keystore cacerts -importcert -alias jenkins-docker-build -file ca.pub
 ```
 
 Restart Jenkins service
@@ -73,7 +73,7 @@ service jenkins restart
 
 ## Upload Client Certificate to Jenkins
 
-Upload the `client.p12` certificate to the credentials stored in Jenkins. You must be a Jenkins administrator.
+Upload the `client.p12.key` certificate to the credentials stored in Jenkins. You must be a Jenkins administrator.
 
 ## Configure Plugin
 
@@ -83,16 +83,16 @@ In System settings for the associated Docker cloud, enable TLS and select the pr
 
 ## Install Certificates
 
-Place `server-cert.pem`, `server-key.pem`, and `ca-cert.pem` onto the docker server. In this example, they are placed in `/var/lib/docker`. The docker process runs as root, so set the permissions so only root can read the files.
+Place `server.pub`, `server.key`, and `ca.pub` onto the docker server. In this example, they are placed in `/var/lib/docker`. The docker process runs as root, so set the permissions so only root can read the files.
 
 ```bash
-chown root:root /var/lib/docker/server-cert.pem
-chown root:root /var/lib/docker/server-key.pem
-chown root:root /var/lib/docker/ca-cert.pem
+chown root:root /var/lib/docker/server.pub
+chown root:root /var/lib/docker/server.key
+chown root:root /var/lib/docker/ca.pub
 
-chmod 0600 /var/lib/docker/server-cert.pem
-chmod 0600 /var/lib/docker/server-key.pem
-chmod 0600 /var/lib/docker/ca-cert.pem
+chmod 0600 /var/lib/docker/server.pub
+chmod 0600 /var/lib/docker/server.key
+chmod 0600 /var/lib/docker/ca.pub
 ```
 
 ## Configure Docker Service
@@ -101,9 +101,9 @@ Pass the keys to the docker service using the appropriate arguments.
 
 ```bash
 --tlsverify  # This enables client certificate validation
---tlscacert=/var/lib/docker/ca-cert.pem
---tlscert=/var/lib/docker/server-cert.pem
---tlskey=/var/lib/docker/server-key.pem
+--tlscacert=/var/lib/docker/ca.pub
+--tlscert=/var/lib/docker/server.pub
+--tlskey=/var/lib/docker/server.key
 ```
 
 Example `/etc/sysconfig/docker` for Red Hat/Fedora/CentOS systems:
@@ -111,8 +111,8 @@ Example `/etc/sysconfig/docker` for Red Hat/Fedora/CentOS systems:
 ```bash
 # 2376 is the standard port for docker over TLS
 other_args="-H tcp://0.0.0.0:2376 -H unix:///var/run/docker.sock"
-other_args+="--tlsverify --tlscacert=/var/lib/docker/ca-cert.pem"
-other_args+="--tlscert=/var/lib/docker/server-cert.pem --tlskey=/var/lib/docker/server-key.pem"
+other_args+="--tlsverify --tlscacert=/var/lib/docker/ca.pub"
+other_args+="--tlscert=/var/lib/docker/server.pub --tlskey=/var/lib/docker/server.key"
 ```
 
 Restart the docker service.
