@@ -35,6 +35,7 @@ openssl genrsa -des3 -out server.key 2048
 openssl rsa -in server.key -out server.key
 
 # Generate the signing request for the CA
+# The CN is not verified and can be any value
 openssl req -subj '/CN=jenkins-docker-slave' -new -key server.key -out server.csr
 
 # Generate the signed server public key
@@ -50,6 +51,7 @@ Generate the certificate that identifies the jenkins master to the docker API.
 openssl genrsa -des3 -out client.key 2048
 
 # Generate the signing request for the CA
+# The CN is not verified and can be any value
 openssl req -subj '/CN=jenkins-master' -new -key client.key -out client.csr
 
 # Generate the client public key
