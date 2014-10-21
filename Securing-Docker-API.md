@@ -46,8 +46,13 @@ openssl x509 -req -days 3650 -in server.csr -CA ca.pub -CAkey ca.key -out server
 Generate the certificate that identifies the jenkins master to the docker API.
 
 ```bash
+# Generate the client private key
 openssl genrsa -des3 -out client.key 2048
+
+# Generate the signing request for the CA
 openssl req -subj '/CN=jenkins-master' -new -key client.key -out client.csr
+
+# Generate the client public key
 echo extendedKeyUsage = clientAuth > extfile.cnf
 openssl x509 -req -days 3650 -in client.csr -CA ca.pub -CAkey ca.key -out client.pub -extfile extfile.cnf
 ```
