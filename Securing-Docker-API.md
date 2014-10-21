@@ -19,6 +19,7 @@ The CA certificate is used to sign the client and server certificate. Any client
 openssl genrsa -des3 -out ca.key 2048
 
 # Generate the CA public key
+# Enter the requested values (CN is irrelevant)
 openssl req -new -x509 -days 3650 -key ca.key -out ca.pub
 ```
 
