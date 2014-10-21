@@ -25,15 +25,18 @@ openssl req -new -x509 -days 3650 -key ca.key -out ca.pub
 The server certificate identifies the docker daemon to the jenkins master. The common name is irrelevant as the docker plugin ignores hostname mismatches. This allows for a dynamic slave pool.
 
 ```bash
+# Generate the server private key
 openssl genrsa -des3 -out server.key 2048
-openssl req -subj '/CN=jenkins-docker-slave' -new -key server.key -out server.csr
-openssl x509 -req -days 3650 -in server.csr -CA ca.pub -CAkey ca.key -out server.pub
-```
 
-Remove pass phrase from server key.
-
-```bash
+# Remove the passphrase from the server key
+# This is required by the docker daemon
 openssl rsa -in server.key -out server.key
+
+# Generate the signing request for the CA
+openssl req -subj '/CN=jenkins-docker-slave' -new -key server.key -out server.csr
+
+# Generate the signed server public key
+openssl x509 -req -days 3650 -in server.csr -CA ca.pub -CAkey ca.key -out server.pub
 ```
 
 ## Generate Client Certificate
