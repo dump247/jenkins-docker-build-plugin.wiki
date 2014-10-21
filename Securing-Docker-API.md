@@ -40,6 +40,7 @@ openssl rsa -in server.key -out server.key
 openssl req -subj '/CN=jenkins-docker-slave' -new -key server.key -out server.csr
 
 # Generate the signed server public key
+echo 01 > ca.srl
 openssl x509 -req -days 3650 -in server.csr -CA ca.pub -CAkey ca.key -out server.pub
 ```
 
