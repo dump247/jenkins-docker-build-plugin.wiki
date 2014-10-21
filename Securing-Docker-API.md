@@ -15,8 +15,13 @@ Create the CA signing certificate, server certificate for the docker daemon, and
 The CA certificate is used to sign the client and server certificate. Any client certificate signed by the CA certificate will be trusted by the docker daemon. The CA cert is also added to the trusted keystore for the jenkins master so the cert from the daemon is trusted by jenkins.
 
 ```bash
+# 
 echo 01 > ca.srl
+
+# Generate the CA private key
 openssl genrsa -des3 -out ca.key 2048
+
+# Generate the CA public key
 openssl req -new -x509 -days 3650 -key ca.key -out ca.pub
 ```
 
